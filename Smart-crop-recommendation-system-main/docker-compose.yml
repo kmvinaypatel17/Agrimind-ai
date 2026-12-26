@@ -1,0 +1,18 @@
+services:
+  ollama:
+    image: ollama/ollama
+    volumes: ["ollama:/root/.ollama"]
+  api:
+    build: .
+    ports: ["8000:8000"]
+    environment: [OLLAMA_URL=http://ollama:11434, LLM_MODEL]
+    volumes: ["./storage:/app/storage"]
+    depends_on: [ollama]
+  ui:
+    build: .
+    command: streamlit run app/streamlit_app.py --server.address 0.0.0.0
+    ports: ["8501:8501"]
+    environment: [API_URL=http://api:8000]
+    depends_on: [api]
+volumes:
+  ollama:
